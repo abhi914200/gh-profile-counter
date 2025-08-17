@@ -9,16 +9,21 @@ app.use(cors());
 const __dirname = path.resolve();
 const dataFile = path.join(__dirname, "visits.json");
 
-// load or init visits data
+// Safe JSON load
 let visits = {};
-if (fs.existsSync(dataFile)) {
-  visits = JSON.parse(fs.readFileSync(dataFile, "utf-8"));
-} else {
-  visits = { abhi914200: 0 };
+try {
+  if (fs.existsSync(dataFile)) {
+    const raw = fs.readFileSync(dataFile, "utf-8").trim();
+    visits = raw ? JSON.parse(raw) : {};
+  }
+} catch (err) {
+  console.error("⚠️ Error reading visits.json, resetting...", err);
+  visits = {};
+  fs.writeFileSync(dataFile, JSON.stringify(visits, null, 2));
 }
 
 // your IP to exclude (replace with your IP)
-const MY_IP = "123.45.67.89"; 
+const MY_IP = "103.199.180.222";
 
 // endpoint for badge (Shields.io)
 app.get("/ghcounter", (req, res) => {
