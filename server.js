@@ -28,7 +28,12 @@ const MY_IP = "103.199.180.222";
 // endpoint for badge (Shields.io)
 app.get("/ghcounter", (req, res) => {
   const username = req.query.username || "unknown";
-  const visitorIP = req.headers["x-forwarded-for"] || req.socket.remoteAddress;
+
+  // extract client IP safely
+  let visitorIP = req.headers["x-forwarded-for"] || req.socket.remoteAddress;
+  if (visitorIP.includes(",")) {
+    visitorIP = visitorIP.split(",")[0].trim();
+  }
 
   if (username) {
     // only count if NOT your IP
@@ -37,10 +42,13 @@ app.get("/ghcounter", (req, res) => {
       fs.writeFileSync(dataFile, JSON.stringify(visits, null, 2));
     }
 
+    const count = visits[username] || 0;
+
+    // ✅ Shields.io JSON response format
     res.json({
       schemaVersion: 1,
       label: "Profile Views",
-      message: `${visits[username]}`,
+      message: count.toString(),
       color: "blue"
     });
   } else {
